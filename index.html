@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRULENS — Currently Out of Focus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --cream: #f5f0e8;
+      --yellow: #f0d060;
+      --gray: #9a9080;
+      --dark-gray: #1e1c18;
+      --film-orange: #e8602a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.5;
+    }
+
+    /* Shutter animation */
+    .shutter {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 999;
+      transform-origin: top;
+      animation: shutter-open 1s cubic-bezier(0.77, 0, 0.18, 1) 0.2s forwards;
+    }
+    @keyframes shutter-open {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0); }
+    }
+
+    /* Layout */
+    .wrapper {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative;
+    }
+
+    /* Decorative film strip sides */
+    .film-strip {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 48px;
+      background: var(--dark-gray);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      align-items: center;
+      z-index: 10;
+    }
+    .film-strip.left { left: 0; }
+    .film-strip.right { right: 0; }
+    .film-hole {
+      width: 20px;
+      height: 14px;
+      background: var(--black);
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px #333;
+    }
+
+    /* Header */
+    header {
+      padding: 48px 80px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      animation: fade-up 0.8s ease 0.9s forwards;
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      letter-spacing: 0.15em;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .logo span {
+      color: var(--yellow);
+    }
+    .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      text-transform: uppercase;
+      border: 1px solid #2a2820;
+      padding: 6px 14px;
+      border-radius: 2px;
+    }
+
+    /* Main content */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 80px;
+      position: relative;
+    }
+
+    /* Aperture SVG */
+    .aperture-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fade-up 0.8s ease 1.1s forwards;
+    }
+    .aperture-wrap svg {
+      width: 100%;
+      height: 100%;
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .aperture-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .aperture-center span {
+      font-size: 2.8rem;
+      animation: blink-scale 3s ease-in-out infinite;
+    }
+    @keyframes blink-scale {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.85); opacity: 0.6; }
+    }
+
+    /* Headline */
+    .headline-block {
+      opacity: 0;
+      animation: fade-up 0.8s ease 1.3s forwards;
+    }
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 9vw, 8rem);
+      letter-spacing: 0.05em;
+      line-height: 0.92;
+      color: var(--cream);
+    }
+    h1 .blur-word {
+      display: inline-block;
+      color: var(--yellow);
+      filter: blur(6px);
+      transition: filter 0.6s ease;
+    }
+    h1 .blur-word:hover {
+      filter: blur(0px);
+    }
+    .italic-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      color: var(--gray);
+      margin-top: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Coming soon badge */
+    .badge {
+      margin-top: 48px;
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.2em;
+      padding: 10px 28px;
+      border-radius: 2px;
+      transform: rotate(-1.5deg);
+      box-shadow: 4px 4px 0 var(--film-orange);
+      opacity: 0;
+      animation: fade-up 0.8s ease 1.5s forwards;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .badge:hover {
+      transform: rotate(0deg) scale(1.04);
+      box-shadow: 6px 6px 0 var(--film-orange);
+    }
+
+    /* Funny lines */
+    .funny-lines {
+      margin-top: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      animation: fade-up 0.8s ease 1.7s forwards;
+    }
+    .funny-line {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .funny-line::before, .funny-line::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #2a2820;
+      max-width: 60px;
+    }
+
+    /* Progress bar (fake, for fun) */
+    .progress-wrap {
+      margin-top: 40px;
+      width: min(420px, 80vw);
+      opacity: 0;
+      animation: fade-up 0.8s ease 1.9s forwards;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--gray);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .progress-bar-bg {
+      height: 6px;
+      background: #1e1c18;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--film-orange));
+      border-radius: 999px;
+      animation: fill-bar 3s cubic-bezier(0.4, 0, 0.2, 1) 2.4s forwards;
+    }
+    @keyframes fill-bar {
+      0% { width: 0%; }
+      60% { width: 85%; }
+      80% { width: 62%; }
+      100% { width: 73%; }
+    }
+
+    /* Email signup */
+    .notify-wrap {
+      margin-top: 44px;
+      opacity: 0;
+      animation: fade-up 0.8s ease 2s forwards;
+    }
+    .notify-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gray);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .notify-row {
+      display: flex;
+      gap: 0;
+      border: 1px solid #2e2b24;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #111009;
+    }
+    .notify-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 12px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      min-width: 0;
+    }
+    .notify-row input::placeholder { color: #4a4640; }
+    .notify-row button {
+      background: var(--cream);
+      color: var(--black);
+      border: none;
+      padding: 12px 22px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      white-space: nowrap;
+    }
+    .notify-row button:hover { background: var(--yellow); }
+
+    /* Scattered camera stickers */
+    .sticker {
+      position: fixed;
+      font-size: 1.8rem;
+      opacity: 0.12;
+      pointer-events: none;
+      user-select: none;
+      animation: float 6s ease-in-out infinite;
+    }
+    .sticker:nth-child(1) { top: 12%; left: 8%; animation-delay: 0s; }
+    .sticker:nth-child(2) { top: 70%; left: 6%; animation-delay: 1.5s; font-size: 2.4rem; }
+    .sticker:nth-child(3) { top: 20%; right: 9%; animation-delay: 0.8s; }
+    .sticker:nth-child(4) { bottom: 18%; right: 7%; animation-delay: 2s; font-size: 2.2rem; }
+    .sticker:nth-child(5) { top: 50%; left: 12%; animation-delay: 3s; font-size: 1.4rem; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    /* Footer */
+    footer {
+      padding: 28px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #1a1816;
+      opacity: 0;
+      animation: fade-up 0.8s ease 2.1s forwards;
+    }
+    .footer-left {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: #3a3830;
+      text-transform: uppercase;
+    }
+    .social-links {
+      display: flex;
+      gap: 20px;
+    }
+    .social-links a {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: #3a3830;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .social-links a:hover { color: var(--yellow); }
+
+    /* Utility */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      header, footer { padding: 32px 64px 0; flex-direction: column; gap: 12px; text-align: center; }
+      footer { padding: 24px 64px; }
+      main { padding: 40px 64px; }
+      .film-strip { width: 32px; }
+      .film-hole { width: 14px; height: 10px; }
+    }
+
+    /* Tooltip on blur word */
+    .blur-word-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .blur-tip {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--gray);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .blur-word-wrap:hover .blur-tip { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="shutter"></div>
+
+  <!-- Floating stickers -->
+  <div class="sticker">📷</div>
+  <div class="sticker">🎞️</div>
+  <div class="sticker">📸</div>
+  <div class="sticker">🔭</div>
+  <div class="sticker">🌀</div>
+
+  <!-- Film strip sides -->
+  <div class="film-strip left">
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+  </div>
+  <div class="film-strip right">
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+  </div>
+
+  <div class="wrapper">
+    <header>
+      <div class="logo">KRULENS</div>
+      <div class="tag">Est. krulens.com</div>
+    </header>
+
+    <main>
+      <!-- Aperture -->
+      <div class="aperture-wrap">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="95" fill="none" stroke="#2a2820" stroke-width="2"/>
+          <circle cx="100" cy="100" r="75" fill="none" stroke="#3a3830" stroke-width="1.5" stroke-dasharray="8 6"/>
+          <!-- Aperture blades -->
+          <g opacity="0.55">
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(0 100 100)" opacity="0.7"/>
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(30 100 100)" opacity="0.6"/>
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(60 100 100)" opacity="0.7"/>
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(90 100 100)" opacity="0.6"/>
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(120 100 100)" opacity="0.7"/>
+            <ellipse cx="100" cy="100" rx="14" ry="62" fill="#f0d060" transform="rotate(150 100 100)" opacity="0.6"/>
+          </g>
+          <circle cx="100" cy="100" r="28" fill="#0a0a0a"/>
+          <circle cx="100" cy="100" r="95" fill="none" stroke="#2a2820" stroke-width="1.5"/>
+          <!-- Tick marks -->
+          <g stroke="#3a3830" stroke-width="1.2">
+            <line x1="100" y1="5" x2="100" y2="16"/>
+            <line x1="100" y1="184" x2="100" y2="195"/>
+            <line x1="5" y1="100" x2="16" y2="100"/>
+            <line x1="184" y1="100" x2="195" y2="100"/>
+          </g>
+        </svg>
+        <div class="aperture-center"><span>🔍</span></div>
+      </div>
+
+      <!-- Headline -->
+      <div class="headline-block">
+        <h1>
+          CURRENTLY<br />
+          <span class="blur-word-wrap">
+            <span class="blur-word">OUT OF</span>
+            <span class="blur-tip">hover to focus</span>
+          </span><br />
+          FOCUS.
+        </h1>
+        <p class="italic-sub">Check back when we're sharp.</p>
+      </div>
+
+      <div class="badge">🚧 &nbsp;Coming Soon &nbsp;🚧</div>
+
+      <!-- Funny lines -->
+      <div class="funny-lines">
+        <div class="funny-line">our website is in the darkroom developing</div>
+        <div class="funny-line">estimated launch: once we find the right time</div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Developing…</span>
+          <span id="pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="bar"></div>
+        </div>
+      </div>
+
+      <!-- Notify -->
+      <div class="notify-wrap">
+        <div class="notify-label">Notify me when you're in focus</div>
+        <div class="notify-row">
+          <input type="email" placeholder="your@email.com" id="email-input" />
+          <button onclick="handleNotify()">SHOOT ✦</button>
+        </div>
+        <div id="notify-msg" style="font-size:0.65rem;letter-spacing:0.12em;color:#f0d060;margin-top:10px;min-height:16px;text-transform:uppercase;"></div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-left">© 2025 KRULENS · krulens.com</div>
+      <div class="social-links">
+        <a href="#">Instagram</a>
+        <a href="#">Twitter</a>
+        <a href="#">Behance</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Animate progress counter
+    const bar = document.getElementById('bar');
+    const pct = document.getElementById('pct');
+    let current = 0;
+    const target = 73;
+    setTimeout(() => {
+      const interval = setInterval(() => {
+        if (current >= target) { clearInterval(interval); return; }
+        current = Math.min(current + 1, target);
+        pct.textContent = current + '%';
+      }, 38);
+    }, 2400);
+
+    function handleNotify() {
+      const input = document.getElementById('email-input');
+      const msg = document.getElementById('notify-msg');
+      const val = input.value.trim();
+      if (!val || !val.includes('@')) {
+        msg.style.color = '#e8602a';
+        msg.textContent = '⚠ that email looks a bit blurry…';
+        return;
+      }
+      msg.style.color = '#f0d060';
+      msg.textContent = '✓ you\'re on the list. we\'ll expose you first.';
+      input.value = '';
+    }
+
+    document.getElementById('email-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleNotify();
+    });
+  </script>
+</body>
+</html>
